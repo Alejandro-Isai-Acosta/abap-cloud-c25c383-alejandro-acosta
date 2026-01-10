@@ -23,6 +23,7 @@ CLASS zcl_work_order_crud_hand_1127 DEFINITION
 
       delete_work_order IMPORTING iv_work_order_id  TYPE string
                                   iv_status         TYPE string
+                                  is_work_order     TYPE zta_work_or_1127
                         RETURNING VALUE(rv_message) TYPE string.
 
   PROTECTED SECTION.
@@ -192,7 +193,7 @@ CLASS zcl_work_order_crud_hand_1127 IMPLEMENTATION.
 
     TRY.
         " Only Update those Work Orders whose Status is "PE" -> Pending
-        IF iv_status EQ lc_pe.
+        IF is_work_order-status EQ lc_pe.
           " Delete the supplied Work Order
           DELETE FROM zta_work_or_1127
           WHERE work_order_id EQ @iv_work_order_id.
@@ -200,6 +201,9 @@ CLASS zcl_work_order_crud_hand_1127 IMPLEMENTATION.
           IF sy-subrc EQ 0.
             rv_message = |Work Order: { iv_work_order_id } has been deleted|.
           ENDIF.
+
+        ELSE.
+          rv_message = |Work Order: { iv_work_order_id } has not status "PE"|.
         ENDIF.
 
       CATCH cx_root INTO DATA(lx_excep).
